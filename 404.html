@@ -15,7 +15,9 @@
     <link rel="manifest" href="/biere-garou-web/manifest.webmanifest" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <!-- black-translucent : une fois ajouté à l'écran d'accueil, le jeu passe sous la barre d'état
+         (les marges viennent de env(safe-area-inset-top) via safe-area-context). -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Bière-Garou" />
     <link rel="apple-touch-icon" href="/biere-garou-web/icons/apple-touch-icon.png" />
     <script>
@@ -35,16 +37,41 @@
       body {
         height: 100%;
         background-color: #04000a;
+        /* Pas de rebond de page ni de rafraîchissement par tirage ; texte non regonflé en paysage. */
+        overscroll-behavior: none;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
       }
       /* These styles disable body scrolling if you are using <ScrollView> */
       body {
         overflow: hidden;
+        /* Un jeu n'est pas un document : un appui long ne sélectionne pas le texte des boutons. */
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+      }
+      /* Les champs de saisie (noms des joueurs, pseudo) restent sélectionnables. */
+      input,
+      textarea {
+        -webkit-user-select: text;
+        user-select: text;
+        -webkit-touch-callout: default;
       }
       /* These styles make the root element full-height */
       #root {
         display: flex;
         height: 100%;
         flex: 1;
+      }
+      /* 100dvh suit la barre d'adresse mobile (100vh l'ignore) ; le repli 100% ci-dessus
+         sert aux navigateurs sans dvh. */
+      @supports (height: 100dvh) {
+        html,
+        body,
+        #root {
+          height: 100dvh;
+        }
       }
     </style>
   <meta name="theme-color" content="#04000a">
@@ -54,6 +81,6 @@
     <noscript> Active JavaScript pour jouer à Bière-Garou. </noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
-  <script src="/biere-garou-web/_expo/static/js/web/index-43e4905af31a4ae1a0519c5fd8472800.js" defer></script>
+  <script src="/biere-garou-web/_expo/static/js/web/index-53324fe18da5ee90f391eff8813d68ba.js" defer></script>
 </body>
 </html>
