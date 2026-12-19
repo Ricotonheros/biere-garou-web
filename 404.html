@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <!-- viewport-fit=cover : plein écran sous l'encoche, les marges passent par safe-area-context. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
+    <title>Bière-Garou</title>
+    <!--
+      Gabarit officiel Expo (public/index.html, lu par @expo/cli avant son gabarit par défaut).
+      Expo y ajoute les scripts, le favicon et <meta name="theme-color"> (app.json > web.themeColor).
+      Les chemins ci-dessous portent le sous-chemin GitHub Pages : ils doivent rester égaux à
+      app.json > experiments.baseUrl (scripts/postbuild-web.mjs le vérifie).
+    -->
+    <link rel="manifest" href="/biere-garou-web/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="Bière-Garou" />
+    <link rel="apple-touch-icon" href="/biere-garou-web/icons/apple-touch-icon.png" />
+    <script>
+      // Service worker : uniquement sous le sous-chemin publié (jamais sur le serveur de dev).
+      if ('serviceWorker' in navigator && location.pathname.indexOf('/biere-garou-web/') === 0) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker
+            .register('/biere-garou-web/sw.js', { scope: '/biere-garou-web/' })
+            .catch(function (error) { console.warn('Service worker non enregistré :', error) })
+        })
+      }
+    </script>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+        background-color: #04000a;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  <meta name="theme-color" content="#04000a">
+<link rel="icon" href="/biere-garou-web/favicon.ico"/></head>
+
+  <body>
+    <noscript> Active JavaScript pour jouer à Bière-Garou. </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+  <script src="/biere-garou-web/_expo/static/js/web/index-43e4905af31a4ae1a0519c5fd8472800.js" defer></script>
+</body>
+</html>
