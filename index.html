@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
     <!-- viewport-fit=cover : plein écran sous l'encoche, les marges passent par safe-area-context. -->
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no, viewport-fit=cover" />
     <title>Bière-Garou</title>
     <!--
       Gabarit officiel Expo (public/index.html, lu par @expo/cli avant son gabarit par défaut).
@@ -111,6 +111,22 @@
             root.style.removeProperty('--app-top')
           }
         }
+        // Clavier refermé : Safari peut garder la page dézoomée ou décalée. On coupe l'état clavier tout de suite,
+        // puis on remet zoom et défilement à zéro (maximum-scale=1 forcé un instant) et on recalcule.
+        function resetAfterKeyboard() {
+          document.body.classList.remove('kb-open')
+          root.style.removeProperty('--app-h')
+          root.style.removeProperty('--app-top')
+          var meta = document.querySelector('meta[name=viewport]')
+          var content = meta.getAttribute('content')
+          meta.setAttribute('content', content.replace('maximum-scale=1', 'maximum-scale=1.0001'))
+          setTimeout(function () {
+            meta.setAttribute('content', content)
+            window.scrollTo(0, 0)
+            sync()
+          }, 120)
+        }
+        document.addEventListener('focusout', function () { setTimeout(resetAfterKeyboard, 100) })
         vv.addEventListener('resize', sync)
         vv.addEventListener('scroll', sync)
         sync()
