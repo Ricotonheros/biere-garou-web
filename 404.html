@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
     <!-- viewport-fit=cover : plein écran sous l'encoche, les marges passent par safe-area-context. -->
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, shrink-to-fit=no, viewport-fit=cover" />
     <title>Bière-Garou</title>
     <!--
       Gabarit officiel Expo (public/index.html, lu par @expo/cli avant son gabarit par défaut).
@@ -73,18 +73,22 @@
           height: 100dvh;
         }
       }
-      /* Clavier tactile ouvert (iOS) : le script ci-dessous règle --app-h (hauteur réellement visible)
-         et --app-top (décalage du viewport visuel). Sans eux, Safari fait défiler la page et le haut
-         du jeu disparaît. Hors clavier, les variables sont absentes et rien ne change. */
-      body.kb-open {
+      /* Écran figé : la page ne se déplace, ne défile et ne se zoome jamais. Le clavier tactile passe
+         par-dessus sans redimensionner le jeu ni le fond ; les listes défilent dans leurs ScrollView. */
+      html,
+      body {
         position: fixed;
         top: 0;
         left: 0;
         width: 100%;
+        max-width: 100%;
+        overflow: hidden;
+        touch-action: pan-x pan-y;
       }
-      body.kb-open #root {
-        height: var(--app-h);
-        transform: translateY(var(--app-top, 0px));
+      #root {
+        width: 100%;
+        max-width: 100%;
+        overflow: hidden;
       }
     </style>
   <meta name="theme-color" content="#04000a">
@@ -95,41 +99,19 @@
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
     <script>
-      // Clavier tactile : quand le viewport visuel rétrécit nettement, le jeu se cale dessus.
+      // Écran figé : pas de zoom au pincement (iOS ignore user-scalable), et retour en haut à
+      // gauche quand Safari a décalé la page pour montrer un champ puis que le clavier se ferme.
       (function () {
-        var vv = window.visualViewport
-        if (!vv) return
-        var root = document.documentElement
-        function sync() {
-          var open = window.innerHeight - vv.height > 120
-          document.body.classList.toggle('kb-open', open)
-          if (open) {
-            root.style.setProperty('--app-h', vv.height + 'px')
-            root.style.setProperty('--app-top', vv.offsetTop + 'px')
-          } else {
-            root.style.removeProperty('--app-h')
-            root.style.removeProperty('--app-top')
-          }
-        }
-        // Clavier refermé : Safari peut garder la page dézoomée ou décalée. On coupe l'état clavier tout de suite,
-        // puis on remet zoom et défilement à zéro (maximum-scale=1 forcé un instant) et on recalcule.
-        function resetAfterKeyboard() {
-          document.body.classList.remove('kb-open')
-          root.style.removeProperty('--app-h')
-          root.style.removeProperty('--app-top')
-          var meta = document.querySelector('meta[name=viewport]')
-          var content = meta.getAttribute('content')
-          meta.setAttribute('content', content.replace('maximum-scale=1', 'maximum-scale=1.0001'))
+        ;['gesturestart', 'gesturechange'].forEach(function (name) {
+          document.addEventListener(name, function (e) { e.preventDefault() }, { passive: false })
+        })
+        document.addEventListener('focusout', function () {
           setTimeout(function () {
-            meta.setAttribute('content', content)
+            var el = document.activeElement
+            if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return
             window.scrollTo(0, 0)
-            sync()
-          }, 120)
-        }
-        document.addEventListener('focusout', function () { setTimeout(resetAfterKeyboard, 100) })
-        vv.addEventListener('resize', sync)
-        vv.addEventListener('scroll', sync)
-        sync()
+          }, 100)
+        })
       })()
     </script>
   <script src="/biere-garou-web/_expo/static/js/web/index-dd2322887917c6adee342f3a2ca12b62.js" defer></script>
