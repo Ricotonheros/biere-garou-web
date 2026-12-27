@@ -2,118 +2,125 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
-    <!-- viewport-fit=cover : plein écran sous l'encoche, les marges passent par safe-area-context. -->
+    <!-- Avant tout le reste : la politique ne vaut que pour ce qui la suit. Les empreintes des scripts de
+         cette page sont posées par rust/construire.sh. 'unsafe-inline' des styles : l'ancien jeu, que
+         le secours ci-dessous peut rouvrir, écrit les siens dans la page. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Y0Z3sODWeUD/CmLoE2KHqVKB8GzymtXE/D7EPaUQqZ8=' 'sha256-FyUG7GP+wdZ+tD74cnl2I0OXvsn/IAJ7GiQeT7fJvBE=' 'sha256-N7LxvxeIPwin1o28LuTNT/1Fw883zeYjjF49H612OXw=' 'sha256-Sv9kSgUh/ZLAGGUvamebAiWDbpS75gQIFh5ZsOVXpY4=' 'sha256-Z/dl33hIM3SNgMe/wi/Cf0rV1oBvgSG0JctXStuPg2o='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'" />
+    <script>
+      // Un autre site pourrait montrer le jeu dans un cadre invisible et y détourner les appuis. La politique
+      // ne peut pas l'interdire : `frame-ancestors` est ignoré dans une balise meta.
+      if (window.top !== window.self) {
+        document.documentElement.style.display = 'none'
+        window.stop()
+      }
+    </script>
+    <!-- Toutes les adresses relatives partent d'ici, aussi depuis 404.html à une adresse plus profonde.
+         Égal à base_path (Dioxus.toml) : rust/controler.sh le vérifie. -->
+    <base href="/biere-garou-web/" />
+    <!-- viewport-fit=cover : plein écran sous l'encoche, les marges passent par env(safe-area-inset-*). -->
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, shrink-to-fit=no, viewport-fit=cover" />
     <title>Bière-Garou</title>
-    <!--
-      Gabarit officiel Expo (public/index.html, lu par @expo/cli avant son gabarit par défaut).
-      Expo y ajoute les scripts, le favicon et <meta name="theme-color"> (app.json > web.themeColor).
-      Les chemins ci-dessous portent le sous-chemin GitHub Pages : ils doivent rester égaux à
-      app.json > experiments.baseUrl (scripts/postbuild-web.mjs le vérifie).
-    -->
-    <link rel="manifest" href="/biere-garou-web/manifest.webmanifest" />
+    <meta name="theme-color" content="#04000a" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <!-- black-translucent : une fois ajouté à l'écran d'accueil, le jeu passe sous la barre d'état
-         (les marges viennent de env(safe-area-inset-top) via safe-area-context). -->
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Bière-Garou" />
-    <link rel="apple-touch-icon" href="/biere-garou-web/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="icons/icon-192.png" />
+    <!-- Nom à empreinte, posé par rust/construire.sh. -->
+    <link rel="stylesheet" href="assets/style-9cb945378340ade6.css" />
     <script>
-      // Service worker : uniquement sous le sous-chemin publié (jamais sur le serveur de dev).
-      if ('serviceWorker' in navigator && location.pathname.indexOf('/biere-garou-web/') === 0) {
+      // Bascule depuis la version JavaScript : son service worker garde cette page en cache sans attendre
+      // ses fichiers. Si le réseau coupe là, l'ancien jeu, encore entier dans ce cache, s'ouvre à la place
+      // d'un écran vide. Sans effet une fois l'ancien cache supprimé (sw.js, activate).
+      ;(function () {
+        var lance = false
+        function ouvrirLAncienJeu() {
+          if (lance || !('caches' in window) || document.querySelector('#main > *')) return
+          lance = true
+          caches.keys().then(function (noms) {
+            return Promise.all(noms.filter(function (nom) { return nom.indexOf('biere-garou-') === 0 }).map(function (nom) {
+              return caches.open(nom).then(function (cache) { return cache.keys() })
+            }))
+          }).then(function (listes) {
+            // Un autre site de la même origine peut écrire dans ces caches : rien que les scripts de ce jeu.
+            var scripts = document.baseURI + '_expo/static/js/web/'
+            var entree = [].concat.apply([], listes).find(function (requete) { return requete.url.indexOf(scripts) === 0 })
+            if (!entree) return setTimeout(annoncerLaPanne, 5000)
+            var racine = document.createElement('div')
+            racine.id = 'root'
+            racine.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;display:flex;overflow:hidden;background:#04000a'
+            document.getElementById('main').replaceWith(racine)
+            var script = document.createElement('script')
+            script.src = entree.url
+            document.body.appendChild(script)
+          })
+        }
+        // Ni ce jeu ni l'ancien : mieux vaut le dire qu'un écran noir (téléphone trop ancien, réseau).
+        function annoncerLaPanne() {
+          if (document.querySelector('#main > *')) return
+          var message = document.getElementById('main')
+          message.textContent = 'Le jeu ne s’est pas ouvert. Vérifie ta connexion, ou mets ton téléphone à jour.'
+          message.style.cssText = 'padding:40vh 24px 0;text-align:center;color:#f8eeee'
+        }
+        // Le script d'entrée manque, ou bien le wasm qu'il demande.
+        window.addEventListener('error', function (e) { if (e.target.tagName === 'SCRIPT') ouvrirLAncienJeu() }, true)
+        window.addEventListener('unhandledrejection', ouvrirLAncienJeu)
+      })()
+    </script>
+    <script>
+      // Le navigateur n'annonce son invite qu'une fois, quand il veut, parfois avant l'arrivée du wasm :
+      // elle est gardée ici, sous les noms que lit page.rs. Sans preventDefault, Android montrerait aussi
+      // sa propre bannière. Elle reste au joueur qui a passé la porte d'âge (clé de moteur/src/stockage.rs) :
+      // il ne voit plus la page d'installation.
+      window.addEventListener('beforeinstallprompt', function (e) {
+        var dejaJoueur = false
+        // Stockage refusé : la porte d'âge n'est pas passée, comme pour le jeu.
+        try { dejaJoueur = localStorage.getItem('lg_age_confirmed') === '1' } catch (panne) {}
+        if (dejaJoueur) return
+        e.preventDefault()
+        window.inviteInstallation = e
+      })
+      window.addEventListener('appinstalled', function () {
+        window.inviteInstallation = null
+        window.jeuInstalle = true
+      })
+    </script>
+    <script>
+      if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
           navigator.serviceWorker
-            .register('/biere-garou-web/sw.js', { scope: '/biere-garou-web/' })
+            .register('sw.js', { scope: './' })
             .catch(function (error) { console.warn('Service worker non enregistré :', error) })
         })
       }
     </script>
-    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
-    <style id="expo-reset">
-      /* These styles make the body full-height */
-      html,
-      body {
-        height: 100%;
-        background-color: #04000a;
-        /* Pas de rebond de page ni de rafraîchissement par tirage ; texte non regonflé en paysage. */
-        overscroll-behavior: none;
-        -webkit-text-size-adjust: 100%;
-        text-size-adjust: 100%;
-        -webkit-tap-highlight-color: transparent;
-      }
-      /* These styles disable body scrolling if you are using <ScrollView> */
-      body {
-        overflow: hidden;
-        /* Un jeu n'est pas un document : un appui long ne sélectionne pas le texte des boutons. */
-        -webkit-user-select: none;
-        user-select: none;
-        -webkit-touch-callout: none;
-      }
-      /* Les champs de saisie (noms des joueurs, pseudo) restent sélectionnables. */
-      input,
-      textarea {
-        -webkit-user-select: text;
-        user-select: text;
-        -webkit-touch-callout: default;
-      }
-      /* These styles make the root element full-height */
-      #root {
-        display: flex;
-        height: 100%;
-        flex: 1;
-      }
-      /* 100dvh suit la barre d'adresse mobile (100vh l'ignore) ; le repli 100% ci-dessus
-         sert aux navigateurs sans dvh. */
-      @supports (height: 100dvh) {
-        html,
-        body,
-        #root {
-          height: 100dvh;
-        }
-      }
-      /* Écran figé : la page ne se déplace, ne défile et ne se zoome jamais. Le clavier tactile passe
-         par-dessus sans redimensionner le jeu ni le fond ; les listes défilent dans leurs ScrollView. */
-      html,
-      body {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        max-width: 100%;
-        overflow: hidden;
-        touch-action: pan-x pan-y;
-      }
-      #root {
-        width: 100%;
-        max-width: 100%;
-        overflow: hidden;
-      }
-    </style>
-  <meta name="theme-color" content="#04000a">
-<link rel="icon" href="/biere-garou-web/favicon.ico"/></head>
-
+  <link rel="preload" as="script" href="/biere-garou-web/assets/biere-garou-web-dxhf56e74355de99331.js" crossorigin></head>
   <body>
-    <noscript> Active JavaScript pour jouer à Bière-Garou. </noscript>
-    <!-- The root element for your Expo app. -->
-    <div id="root"></div>
+    <noscript>Active JavaScript pour jouer à Bière-Garou.</noscript>
+    <div id="main"></div>
     <script>
       // Écran figé : pas de zoom au pincement (iOS ignore user-scalable), et retour en haut à
       // gauche quand Safari a décalé la page pour montrer un champ puis que le clavier se ferme.
-      (function () {
+      ;(function () {
         ;['gesturestart', 'gesturechange'].forEach(function (name) {
           document.addEventListener(name, function (e) { e.preventDefault() }, { passive: false })
         })
         document.addEventListener('focusout', function () {
           setTimeout(function () {
             var el = document.activeElement
-            if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return
+            if (el && el.tagName === 'INPUT') return
             window.scrollTo(0, 0)
           }, 100)
         })
+        // Sur Android, un appui long sur une image proposerait de la télécharger. Un champ de saisie
+        // garde son menu, pour coller un nom.
+        document.addEventListener('contextmenu', function (e) {
+          if (e.target.tagName !== 'INPUT') e.preventDefault()
+        })
       })()
     </script>
-  <script src="/biere-garou-web/_expo/static/js/web/index-0be317662e96afc8d2b090522cee7be5.js" defer></script>
-</body>
+  <script type="module" async src="/biere-garou-web/assets/biere-garou-web-dxhf56e74355de99331.js"></script>
+            </body>
 </html>

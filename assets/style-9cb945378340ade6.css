@@ -1,0 +1,873 @@
+/* Thème sombre. Couleurs et mesures relevées dans docs/maquettes/2026-12-26-valide/ (téléphone
+   « Sombre, la nuit »), retouches validées comprises : ne pas les « corriger » ici. */
+:root {
+  --fond: #04000a;
+  --voile: rgba(4, 0, 10, 0.62);
+  --bloc: #150509;
+  --bouton: #1d0309;
+  --bord: #6e3a38;
+  --rouge: #7d2426;
+  --texte: #f8eeee;
+  --texte-vif: #fff6f2;
+  --texte-doux: #c4a5a4;
+  --rose: #e0897e;
+  --or: #c9a050;
+  --vert: #79c096;
+
+  /* Cartes de rôle : src/components/cardTheme.js. */
+  --papier: #efe5cf;
+  --papier-clair: #f6efe0;
+  --encre: #1c1712;
+  --encre-douce: #4a3f33;
+  --sang: #8b1a1a;
+  --or-carte: #9a7b3f;
+
+  --gravure: "Pirata One", Georgia, serif;
+  --courant: "Alegreya", Georgia, serif;
+  --capitales: "Alegreya SC", Georgia, serif;
+
+  --colonne: 420px;
+}
+
+/* page.rs attend ces six polices au lancement : une déclaration par ligne, un test les compare. */
+@font-face { font-family: "Pirata One"; font-weight: 400; src: url(polices/PirataOne_400Regular.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: "Alegreya"; font-weight: 400; src: url(polices/Alegreya_400Regular.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: "Alegreya"; font-weight: 400; font-style: italic; src: url(polices/Alegreya_400Regular_Italic.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: "Alegreya"; font-weight: 500; src: url(polices/Alegreya_500Medium.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: "Alegreya"; font-weight: 700; src: url(polices/Alegreya_700Bold.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: "Alegreya SC"; font-weight: 700; src: url(polices/AlegreyaSC_700Bold.ttf) format("truetype"); font-display: swap; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Écran figé, comme public/index.html : la page ne se déplace, ne défile et ne se zoome jamais.
+   Le clavier tactile passe par-dessus sans redimensionner le jeu ni le fond. */
+html, body {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  /* Vertical seulement : rien ne défile de côté, et un glissement horizontal ferait quitter la page
+     à Chrome (retour dans l'historique) en pleine partie. */
+  touch-action: pan-y;
+  overscroll-behavior: none;
+  background: var(--fond);
+  color: var(--texte);
+  font: 17px/1.45 var(--courant);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#main { width: 100%; height: 100%; overflow: hidden; }
+/* 100dvh suit la barre d'adresse mobile ; le repli 100% ci-dessus sert aux navigateurs sans dvh. */
+@supports (height: 100dvh) {
+  html, body, #main { height: 100dvh; }
+}
+
+.application { position: relative; width: 100%; height: 100%; }
+.dessous { height: 100%; }
+
+/* Marges : 40px en haut sur un téléphone de 844px, moins sur un petit, et toujours sous l'encoche.
+   Sur un écran large, elles grandissent et la colonne reste centrée. */
+.ecran {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  height: 100%;
+  padding:
+    max(calc(env(safe-area-inset-top) + 14px), min(40px, 4.74vh))
+    max(calc(env(safe-area-inset-right) + 22px), calc((100% - var(--colonne)) / 2))
+    max(env(safe-area-inset-bottom), 24px)
+    max(calc(env(safe-area-inset-left) + 22px), calc((100% - var(--colonne)) / 2));
+  background:
+    linear-gradient(var(--voile), var(--voile)),
+    url(medias/background.webp) center / cover no-repeat var(--fond);
+}
+/* La partie qui défile, pour que les boutons du bas restent toujours visibles. */
+.defile {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+/* Par-dessus l'écran en cours, qui reste monté dessous. */
+.calque { position: absolute; inset: 0; z-index: 1; }
+
+/* Textes */
+h1, h2, p { margin: 0; overflow-wrap: anywhere; }
+h1, h2 { font-weight: 400; }
+p { color: var(--texte-doux); }
+.titre, .titre-moyen, .enseigne {
+  font-family: var(--gravure);
+  line-height: 1.15;
+  color: var(--texte);
+  text-align: center;
+}
+.titre { font-size: 34px; }
+.titre-composition { font-size: 30px; }
+.titre-consentement { font-size: 36px; }
+.titre-moyen { font-size: 28px; }
+.titre-nuit { font-size: 33px; }
+.titre-jour { font-size: 32px; }
+.titre-etape { font-size: 30px; }
+.titre-victime { font-size: 36px; }
+.enseigne { font-size: 50px; }
+.etiquette {
+  font: 700 15px/1.45 var(--capitales);
+  letter-spacing: 1.5px;
+  text-align: center;
+}
+.sous-titre { font-size: 16px; text-align: center; }
+.note { font-size: 15px; font-style: italic; }
+.vif { color: var(--texte-vif); }
+.doux { color: var(--texte-doux); }
+.rouge { color: var(--rouge); }
+.rose { color: var(--rose); }
+.or { color: var(--or); }
+.vert { color: var(--vert); }
+.centre-texte { text-align: center; }
+/* Au milieu quand il y a la place, sinon en haut et défilant. */
+.centre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  margin: auto 0;
+  text-align: center;
+}
+.logo { display: block; margin: 0 auto; width: 148px; height: 148px; }
+
+/* Blocs et boutons */
+.bloc {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding: 18px;
+  border: 1px solid var(--bord);
+  border-radius: 16px;
+  background: var(--bloc);
+}
+button { cursor: pointer; margin: 0; color: var(--texte); font: inherit; }
+button:active:not(:disabled) { opacity: 0.85; }
+button:disabled { cursor: default; opacity: 0.4; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--texte-vif); outline-offset: 2px; }
+.principal { border: 1px solid var(--rouge); background: var(--rouge); }
+.secondaire { border: 1px solid var(--bord); background: var(--bouton); }
+.bouton {
+  flex-shrink: 0;
+  min-height: 56px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font: 21px/1.2 var(--gravure);
+}
+.bouton.danger { color: var(--rose); }
+.bouton.discret {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--texte-doux);
+  font: 16px var(--courant);
+}
+.barre { flex-shrink: 0; display: flex; gap: 10px; margin-top: auto; }
+.barre .bouton { flex: 1; }
+.barre-serree .bouton { padding: 12px 6px; }
+
+.en-tete {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: minmax(70px, 1fr) minmax(0, auto) minmax(70px, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.en-tete-titre {
+  grid-column: 2;
+  font: 24px/1.15 var(--gravure);
+  text-align: center;
+}
+/* « confidentialité » y tient entier, sans dernière lettre à la ligne. */
+@media (max-width: 359px) {
+  .en-tete-titre { font-size: 21px; }
+}
+.retour {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--texte-vif);
+  white-space: nowrap;
+}
+
+.champ {
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 16px;
+  border: 1px solid var(--bord);
+  border-radius: 12px;
+  background: var(--bloc);
+  color: var(--texte);
+  /* Jamais sous 16px : en dessous, Safari zoome sur le champ touché. */
+  font: 18px var(--courant);
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+.champ::placeholder { color: var(--texte-doux); opacity: 1; }
+.champ::selection { background: var(--rouge); }
+.champ:focus { outline: 2px solid var(--rose); outline-offset: -2px; }
+
+/* Boîte de dialogue */
+.voile {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(0, 0, 0, 0.6);
+}
+.dialogue {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: var(--colonne);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 20px;
+  border: 1px solid var(--bord);
+  border-radius: 18px;
+  background: var(--fond);
+  text-align: center;
+}
+
+/* Chargement et accueil */
+.chargement { display: flex; flex-direction: column; gap: 12px; margin: auto 0; }
+.chargement .logo { width: 150px; height: 150px; }
+.chargement .enseigne { font-size: 40px; }
+.accueil { gap: 14px; }
+.menu { display: flex; flex-direction: column; gap: 9px; }
+.entree {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 60px;
+  padding: 0 18px;
+  border-radius: 14px;
+  font: 22px var(--gravure);
+}
+.entree.principal { min-height: 74px; font-size: 28px; }
+.pied { margin-top: auto; font-size: 13px; }
+
+/* Barrière 18+ et consentement */
+.pastille-age {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 102px;
+  height: 102px;
+  border: 3px solid var(--rouge);
+  border-radius: 50%;
+  font: 34px var(--gravure);
+}
+.consentement { gap: 14px; }
+.consentement .bloc { flex-shrink: 0; }
+.choix { display: flex; gap: 12px; }
+.choix p:not(.note) { color: var(--texte); }
+/* 30px à l'œil, 44px sous le doigt. */
+.case {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid var(--rouge);
+  border-radius: 7px;
+  background: transparent;
+}
+.case::after { content: ""; position: absolute; inset: -9px; }
+.case[aria-checked="true"] { background: var(--rouge); }
+.lien { color: var(--rose); text-decoration: underline; }
+/* 44px sous le doigt : bloc en ligne, pour que deux liens voisins ne se recouvrent jamais. */
+.choix .lien { display: inline-block; padding: 10px 0; }
+.mentions { text-align: center; font-size: 16px; }
+.mentions .lien { display: inline-block; padding: 11px 16px; }
+
+/* Distribution des cartes */
+.distribution { background: var(--fond); }
+.distribution-textes, .distribution-suite { flex-shrink: 0; display: flex; flex-direction: column; gap: 14px; }
+.progression { display: flex; gap: 6px; justify-content: center; }
+.point { width: 14px; height: 4px; border-radius: 2px; background: var(--bord); }
+.point.courant { width: 36px; background: var(--rouge); }
+.point.fait { background: var(--rouge); opacity: 0.6; }
+/* La carte prend la place que les textes lui laissent, sans dépasser sa taille normale. */
+.zone-carte {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+.zone-carte .carte-3d { width: min(100cqw, 66.6cqh, 320px); }
+.consigne-carte {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  font-size: 17px;
+  font-style: italic;
+  text-align: center;
+}
+.consigne-carte.grande { font-size: 24px; line-height: 1.17; }
+.place-du-bouton { display: flex; flex-direction: column; min-height: 56px; }
+
+/* Meneur de jeu */
+.bandeau {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--bord);
+  border-radius: 14px;
+  background: var(--bloc);
+}
+.bandeau-tour, .bandeau-phase { font: 700 14px/1.2 var(--capitales); letter-spacing: 1px; }
+.bandeau-tour { white-space: nowrap; }
+.bandeau-phase { font-size: 17px; text-align: center; }
+.tour-vif .bandeau-tour { color: var(--texte-vif); }
+.tour-or .bandeau-tour { color: var(--or); }
+.tour-rouge .bandeau-tour { color: var(--rouge); }
+.bandeau-fin { flex-shrink: 0; min-width: 52px; min-height: 44px; border-radius: 11px; font-size: 15px; }
+.fin-nue .bandeau-fin { background: transparent; }
+.defile-meneur, .defile-fin { gap: 14px; overflow-x: hidden; }
+.defile-meneur > *, .defile-fin > * { flex-shrink: 0; }
+.etape { display: flex; flex-direction: column; gap: 12px; margin: auto 0; text-align: center; }
+.joueurs { display: flex; flex-wrap: wrap; gap: 8px; }
+/* 38px à l'œil, 46px sous le doigt, sans recouvrir la rangée voisine. */
+.joueur {
+  position: relative;
+  max-width: 100%;
+  padding: 7px 11px;
+  border: 1px solid var(--bord);
+  border-radius: 11px;
+  background: var(--bloc);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.joueur::after { content: ""; position: absolute; inset: -4px; }
+.elimine { color: var(--texte-doux); text-decoration: line-through; }
+.consigne { font-size: 17px; text-align: center; }
+.consigne-grande { font-size: 18px; }
+.consigne-grande.rose { color: var(--rose); }
+.vif-doux, .conte { font-size: 18px; color: var(--texte); }
+.vif-doux { text-align: left; }
+.conte { font-style: italic; }
+.autre-histoire {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--rouge);
+  font: 700 14px var(--capitales);
+  letter-spacing: 1px;
+}
+.question { font-size: 19px; color: var(--texte); text-align: left; }
+.refus { font-size: 15px; text-align: left; }
+.choix-joueurs { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
+.choix-joueur, .bascule { min-height: 48px; border-radius: 11px; border-color: var(--bord); overflow-wrap: anywhere; }
+.choix-joueur { max-width: 100%; padding: 0 18px; }
+/* La coche prend la moitié des marges : choisi, un joueur garde sa largeur et les autres ne bougent
+   pas sous le doigt. */
+.choix-joueur.principal { padding: 0 9px; }
+.coche, .compte { display: inline-block; white-space: pre; }
+.coche { width: 18px; text-align: left; }
+.compte { width: 32px; color: var(--texte-doux); }
+.principal .compte { color: inherit; }
+.bascule { width: 100%; padding: 8px 14px; }
+.barre-niveaux { gap: 8px; }
+.personne { display: flex; flex-direction: column; }
+.personne .bouton { font-size: 19px; }
+.carte-mini { display: block; flex-shrink: 0; margin: 0 auto; padding: 0; border: 0; border-radius: 8px; background: none; }
+.carte-mini img { display: block; width: 100%; aspect-ratio: 2 / 3; border-radius: 8px; }
+.ligne-registre { font-size: 17px; text-align: left; }
+.part-du-legs { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.part-nom { font-size: 18px; text-align: left; overflow-wrap: anywhere; min-width: 0; }
+.part-compteurs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-left: auto; }
+.part-compteur { display: flex; align-items: center; gap: 12px; }
+.part-bouton { width: 44px; height: 44px; padding: 0; border-radius: 22px; font-size: 22px; }
+.part-bouton.principal { border: 0; }
+.part-unite { min-width: 52px; font-size: 15px; color: var(--texte-doux); text-align: left; }
+/* Petit téléphone : à 15 joueurs, leurs noms prenaient toute la place. L'étape passe devant. */
+@media (max-height: 640px) {
+  .defile-meneur > .joueurs { order: 1; }
+  .defile-meneur .carte-mini { max-width: 72px; }
+}
+
+/* Fin de partie */
+.joueurs-fin { justify-content: center; }
+.joueurs-fin .joueur { padding: 8px 14px; font-size: 17px; }
+.ligne-bilan { display: flex; justify-content: space-between; gap: 12px; }
+.ligne-bilan .rose { text-align: right; }
+.ligne-narrateur { text-align: center; }
+.ligne-narrateur.rose { color: var(--rose); }
+
+/* Préparation */
+.modes { gap: 14px; }
+.mode { flex: 1; justify-content: center; max-height: 230px; color: var(--texte-doux); text-align: left; }
+.mode:disabled { opacity: 0.55; }
+.mode-nom { font: 29px/1.15 var(--gravure); }
+.mode-nom:not(.rose, .or) { color: var(--texte); }
+.filet { flex-shrink: 0; height: 1px; background: var(--bord); }
+.compteur {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: auto 0;
+  padding: 0 30px;
+}
+.compteur-valeur { font: 76px/1.15 var(--gravure); }
+.rond {
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 32px;
+  background: var(--rouge);
+  font: 30px system-ui, sans-serif;
+}
+.champs { gap: 10px; }
+
+/* Composition des rôles */
+.bilan { flex-shrink: 0; display: block; padding: 10px; color: var(--texte-vif); text-align: center; }
+/* 44px sous le doigt sans grandir la barre, qui ferait bouger la grille. */
+.completer {
+  min-height: 44px;
+  margin: -10px 0;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--rose);
+  text-decoration: underline;
+}
+.grille {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  align-content: start;
+  padding-bottom: 5px;
+}
+.case-de-role { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.vignette {
+  width: 92px;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+}
+.vignette img { display: block; width: 100%; aspect-ratio: 2 / 3; border-radius: 7px; }
+.absent .vignette { opacity: 0.45; }
+.absent .nom-de-role { color: var(--texte-doux); }
+.nom-de-role { font-size: 15px; line-height: 1.36; text-align: center; }
+.pas { display: flex; align-items: center; gap: 8px; }
+/* 34px à l'œil, 44px sous le doigt. */
+.pas-bouton { position: relative; width: 34px; height: 34px; padding: 0; border-radius: 17px; font: 14px system-ui, sans-serif; }
+.pas-bouton::after { content: ""; position: absolute; inset: -6px; }
+
+/* Petits téléphones (320px) : deux cartes par rangée, et trois boutons sur une seule ligne. */
+@media (max-width: 359px) {
+  .grille { grid-template-columns: repeat(2, 1fr); }
+  .barre-serree { gap: 8px; }
+  .distribution .titre-etape { font-size: 26px; }
+  .consigne-carte.grande { font-size: 22px; }
+  .barre-serree .bouton { padding: 12px 4px; font-size: 17px; }
+}
+
+/* Carte agrandie */
+.agrandie {
+  /* Sans ce curseur, Safari iOS n'envoie pas les touchers sur le fond, qui doivent la fermer. */
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  background: rgba(2, 0, 6, 0.92);
+  text-align: center;
+}
+
+/* Même règle que useCardSize : 80 % de la largeur, 62 % de la hauteur, 320px au plus, rapport 1,5. */
+.carte-3d {
+  position: relative;
+  flex-shrink: 0;
+  width: min(80vw, 41.33vh, 320px);
+  width: min(80vw, 41.33dvh, 320px);
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+/* Une seule face se voit à la fois. Sortante : 0 à 180 degrés ; entrante : 180 à 360 ; elles
+   s'échangent à mi-course, carte vue par la tranche, donc aucune n'apparaît en miroir. */
+.face {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.face.repos, .face.sort, .face.entre { visibility: visible; }
+.face.sort {
+  animation:
+    pivote-sortie 520ms cubic-bezier(0.65, 0, 0.35, 1) forwards,
+    masque-sortie 520ms step-end forwards;
+}
+.face.entre {
+  animation:
+    pivote-entree 520ms cubic-bezier(0.65, 0, 0.35, 1) forwards,
+    masque-entree 520ms step-end forwards;
+}
+@keyframes pivote-sortie {
+  from { transform: perspective(1200px) rotateY(0deg); }
+  to { transform: perspective(1200px) rotateY(180deg); }
+}
+/* La fin de cette animation est guettée par son nom dans carte.rs. */
+@keyframes pivote-entree {
+  from { transform: perspective(1200px) rotateY(180deg); }
+  to { transform: perspective(1200px) rotateY(360deg); }
+}
+@keyframes masque-sortie { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes masque-entree { 0% { opacity: 0; } 50%, 100% { opacity: 1; } }
+
+.carte-visuel {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--papier);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+}
+.carte-visuel img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* L'illustration rebondit en arrivant puis respire ; touchée, elle se fige où elle en est pour ne
+   pas sauter. */
+@keyframes rebondit {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.06); }
+  70% { transform: scale(0.98); }
+}
+@keyframes respire { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+@media (prefers-reduced-motion: no-preference) {
+  .face.illustration.repos .carte-visuel,
+  .face.illustration.sort .carte-visuel {
+    animation: rebondit 420ms ease-out, respire 2.2s ease-in-out 420ms infinite;
+  }
+  .face.illustration.sort .carte-visuel { animation-play-state: paused; }
+}
+
+/* Verso : mesures de CardFaceB, polices passées par fs() (+20 %) puis multipliées par --k,
+   que carte.rs baisse jusqu'à 0,7 quand le texte ne tient pas. */
+.verso-cadre {
+  display: flex;
+  flex-direction: column;
+  height: calc(100% - 16px);
+  margin: 8px;
+  padding: 14px 13px 10px;
+  border: 1.5px solid var(--or-carte);
+  border-radius: 8px;
+  background: var(--papier);
+  color: var(--encre);
+}
+.verso-place { display: block; flex: 1; min-height: 0; }
+.verso-texte {
+  --k: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--k) * 8px);
+}
+.verso-nom {
+  font: calc(var(--k) * 29px) / normal var(--gravure);
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+.camp {
+  padding: 4px 14px;
+  border-radius: 20px;
+  color: var(--papier-clair);
+  font: 700 calc(var(--k) * 13px) / normal var(--capitales);
+  letter-spacing: 3px;
+}
+.camp-village { background: #2e5a3d; }
+.camp-loups { background: var(--sang); }
+.camp-neutre { background: var(--or-carte); }
+.verso-lore {
+  font: italic calc(var(--k) * 14.5px) / calc(var(--k) * 19px) var(--courant);
+  text-align: center;
+}
+.verso-bloc { display: flex; flex-direction: column; gap: 2px; width: 100%; }
+.verso-libelle {
+  color: var(--sang);
+  font: 700 calc(var(--k) * 12px) / normal var(--capitales);
+  letter-spacing: 3px;
+}
+.verso-corps {
+  color: var(--encre-douce);
+  font: calc(var(--k) * 15px) / calc(var(--k) * 20px) var(--courant);
+}
+.verso-filet { flex-shrink: 0; width: 50%; height: 1px; background: var(--or-carte); opacity: 0.5; }
+.verso-histoire { font: calc(var(--k) * 12.5px) / calc(var(--k) * 17px) var(--courant); }
+
+/* Téléphone couché : la carte y est trop petite pour son verso, qui devient une feuille large. On ne
+   la voit changer de forme à aucun moment, les faces s'échangent quand la carte est de profil. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .distribution {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: stretch;
+    padding: 14px max(calc(env(safe-area-inset-right) + 14px), 14px) 14px max(calc(env(safe-area-inset-left) + 14px), 14px);
+    display: grid;
+    grid-template: "carte textes" auto "carte suite" 1fr / minmax(0, 1fr) 240px;
+  }
+  .distribution-textes { grid-area: textes; }
+  .distribution-suite { grid-area: suite; justify-content: flex-end; }
+  .zone-carte { grid-area: carte; }
+  .agrandie { gap: 8px; padding: 10px; }
+  .agrandie .carte-3d { width: calc((100vh - 96px) / 1.5); width: calc((100dvh - 96px) / 1.5); }
+  .face.verso { --large: min(100vw - 48px, 560px); left: calc(50% - var(--large) / 2); right: auto; width: var(--large); }
+  .distribution .face.verso { --large: min(100vw - 310px, 560px); }
+  .verso-texte { gap: calc(var(--k) * 5px); }
+}
+@media (orientation: landscape) and (max-height: 350px) {
+  .distribution { padding: 8px; grid-template-columns: minmax(0, 1fr) 200px; }
+  .distribution .face.verso { --large: calc(100vw - 236px); }
+  .verso-cadre { margin: 5px; height: calc(100% - 10px); padding: 8px 12px 6px; }
+}
+
+/* Menus et lecture (maquettes 25 à 30). La couleur de « Retour » suit chaque maquette. */
+.retour-rose .retour { color: var(--rose); }
+.retour-rouge .retour { color: var(--rouge); }
+.defile-menu { gap: 14px; overflow-x: hidden; }
+.defile-menu > * { flex-shrink: 0; }
+/* Les maquettes 25 à 30 n'ont pas de notes en italique. */
+.defile-menu .note { font-style: normal; }
+.bloc.serre { gap: 8px; padding: 14px; }
+.a-gauche { text-align: left; }
+.titre-bloc { font: 22px/1.15 var(--gravure); }
+.puces {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--texte-doux);
+  font-size: 16px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.puces .puces { margin-top: 6px; }
+.texte-bloc { font-size: 16px; }
+.galerie { justify-items: center; }
+.galerie .case-de-role { padding: 0; border: 0; background: none; }
+.galerie img { width: 108px; max-width: 100%; aspect-ratio: 2 / 3; border-radius: 8px; }
+
+/* Sommaire de l'histoire (maquette 27). */
+.defile-menu .logo { width: 92px; height: 92px; }
+
+.exergue { white-space: pre-line; color: var(--texte-vif); font-size: 18px; font-style: italic; text-align: center; }
+.rangee {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  padding: 6px 14px;
+  border: 1px solid var(--bord);
+  border-radius: 12px;
+  background: var(--bloc);
+  text-align: left;
+}
+.titre-chapitre { font-size: 32px; }
+.epigraphe { color: var(--texte-vif); font-style: italic; text-align: center; }
+.corps-chapitre { white-space: pre-line; color: var(--texte); font-size: 19px; }
+.vide { flex: 1; }
+
+.document { color: var(--texte); }
+.titre-article { color: var(--rouge); font: 20px/1.15 var(--gravure); }
+.mise-a-jour { font-size: 15px; }
+.defile-menu .puces.articles { font-size: 17px; }
+
+.donnees .champ { min-height: 50px; padding: 0 14px; background: var(--fond); font-size: 17px; }
+.donnees .serre .bouton { min-height: 44px; font-size: 18px; }
+.age { color: var(--vert); font-weight: 700; }
+.age.mineur { color: var(--rose); }
+.gratuit { color: rgb(56, 169, 0); }
+.ligne-reglage { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+/* 52x44 sous le doigt, la glissière de 30px dessinée au milieu. */
+.interrupteur { position: relative; flex: none; width: 52px; height: 44px; padding: 0; border: 0; background: none; }
+.interrupteur::before {
+  content: "";
+  position: absolute;
+  inset: 7px 0;
+  border: 1px solid var(--texte-doux);
+  border-radius: 15px;
+}
+.interrupteur span {
+  position: absolute;
+  top: 10px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--texte-doux);
+}
+.interrupteur[aria-checked="true"]::before { border-color: var(--rouge); background: var(--rouge); }
+.interrupteur[aria-checked="true"] span { left: 25px; background: var(--texte); }
+.effacement { display: flex; flex-direction: column; margin-top: auto; }
+.reglages .effacement .bouton { color: var(--texte-vif); font-size: 18px; }
+
+/* Vitrine et page d'installation (maquettes 34 et 35). Les marges sont dans la partie qui défile, pour
+   que la page glisse jusqu'aux bords et que la rangée de cartes les atteigne. */
+.presentation { padding: 0; }
+.presentation .defile {
+  --marge: 22px;
+  gap: 12px;
+  padding:
+    max(calc(env(safe-area-inset-top) + 14px), min(32px, 3.79vh))
+    max(calc(env(safe-area-inset-right) + var(--marge)), calc((100% - var(--colonne)) / 2))
+    max(env(safe-area-inset-bottom), 24px)
+    max(calc(env(safe-area-inset-left) + var(--marge)), calc((100% - var(--colonne)) / 2));
+}
+.presentation .defile > * { flex-shrink: 0; }
+.presentation .logo { width: 132px; height: 132px; }
+.presentation .enseigne { font-size: 46px; }
+.presentation .intro { text-align: center; }
+.presentation .bouton.principal { min-height: 64px; font-size: 26px; }
+.presentation .bouton.secondaire { min-height: 52px; }
+a.bouton { display: flex; align-items: center; justify-content: center; color: var(--texte); text-decoration: none; }
+.partie { margin-top: 14px; }
+.geste, .ambiance {
+  padding: 14px 16px;
+  border: 1px solid var(--bord);
+  border-radius: 14px;
+  background: var(--bloc);
+}
+.geste { display: flex; align-items: center; gap: 12px; }
+.geste-rang {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--rouge);
+  font: 20px var(--gravure);
+}
+.geste-titre { margin: 0; font: 21px var(--gravure); }
+.geste p { font-size: 16px; line-height: 1.4; }
+.ambiance h3 { margin: 0; font: 22px var(--gravure); }
+.ambiance p { font-size: 16px; line-height: normal; }
+
+.carrousel { display: flex; flex-direction: column; gap: 6px; }
+.rail {
+  display: flex;
+  gap: 12px;
+  margin: 0 calc(-1 * var(--marge));
+  padding: 0 var(--marge);
+  overflow-x: auto;
+  /* Au bout de la rangée, le glissement ne devient pas un « Retour » du navigateur. */
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--marge);
+  scrollbar-width: none;
+}
+.carte-du-rail {
+  flex: none;
+  width: 148px;
+  padding: 0;
+  border: 0;
+  background: none;
+  scroll-snap-align: start;
+  font: 19px var(--gravure);
+}
+.carte-du-rail img { display: block; width: 148px; height: 222px; margin-bottom: 6px; border-radius: 10px; object-fit: cover; }
+.fleches { display: flex; align-items: center; justify-content: space-between; font-size: 15px; color: var(--texte-doux); }
+.fleche { width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 22px; }
+.sante { margin-top: auto; font-size: 14px; text-align: center; }
+.liens-legaux { font-size: 15px; text-align: center; }
+.liens-legaux .lien { display: inline-block; padding: 12px 8px; }
+
+.gros-plan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 14px;
+  padding: max(env(safe-area-inset-top), min(40px, 4.74vh)) 22px max(env(safe-area-inset-bottom), 24px);
+  overflow-y: auto;
+  background: rgba(4, 0, 10, 0.95);
+  text-align: center;
+}
+.gros-plan > * { flex-shrink: 0; max-width: var(--colonne); }
+/* 300x450, moins quand le nom, la phrase et « Fermer » ne tiendraient plus dessous. */
+.gros-plan img {
+  height: clamp(150px, calc(100vh - 280px), 450px);
+  height: clamp(150px, calc(100dvh - 280px), 450px);
+  aspect-ratio: 2 / 3;
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+  object-fit: cover;
+}
+.gros-plan h2 { font: 32px var(--gravure); }
+.gros-plan .bouton { width: 100%; min-height: 52px; font-size: 22px; }
+@keyframes approche { from { transform: scale(0.55); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .rail { scroll-behavior: smooth; }
+  .gros-plan img { animation: approche 280ms ease-out; }
+}
+
+.haut-de-page { display: flex; align-items: center; justify-content: space-between; }
+.haut-de-page .retour, .haut-de-page span { color: var(--texte); }
+.installation .logo { width: 112px; height: 112px; }
+.installation .note { font-style: normal; text-align: center; }
+.consigne-de-sortie { padding: 14px 16px; border: 1px solid var(--bord); border-radius: 14px; background: var(--bloc); }
+.consigne-de-sortie h2 { font: 25px var(--gravure); text-align: center; }
+.consigne-de-sortie ol { margin: 0; padding-left: 22px; line-height: 1.6; }
+.consigne-de-sortie.faite h2 { font-size: 28px; }
+.consigne-de-sortie.faite p { text-align: center; }
+.actions { display: flex; flex-direction: column; gap: 9px; margin-top: auto; }
+/* Petit téléphone : « Ouvrir dans le navigateur » se voit sans défiler. */
+@media (max-height: 640px) {
+  .installation .logo { width: 64px; height: 64px; }
+  .installation .enseigne { font-size: 36px; }
+}
