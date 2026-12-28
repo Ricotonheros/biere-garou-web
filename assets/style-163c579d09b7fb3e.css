@@ -309,7 +309,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--texte-vif); out
 .case[aria-checked="true"] { background: var(--rouge); }
 .lien { color: var(--rose); text-decoration: underline; }
 /* 44px sous le doigt : bloc en ligne, pour que deux liens voisins ne se recouvrent jamais. */
-.choix .lien { display: inline-block; padding: 10px 0; }
+.consentement .bloc .lien { display: inline-block; padding: 10px 0; }
 .mentions { text-align: center; font-size: 16px; }
 .mentions .lien { display: inline-block; padding: 11px 16px; }
 

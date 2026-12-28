@@ -4,8 +4,9 @@
     <meta charset="utf-8" />
     <!-- Avant tout le reste : la politique ne vaut que pour ce qui la suit. Les empreintes des scripts de
          cette page sont posées par rust/construire.sh. 'unsafe-inline' des styles : l'ancien jeu, que
-         le secours ci-dessous peut rouvrir, écrit les siens dans la page. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Y0Z3sODWeUD/CmLoE2KHqVKB8GzymtXE/D7EPaUQqZ8=' 'sha256-FyUG7GP+wdZ+tD74cnl2I0OXvsn/IAJ7GiQeT7fJvBE=' 'sha256-N7LxvxeIPwin1o28LuTNT/1Fw883zeYjjF49H612OXw=' 'sha256-Sv9kSgUh/ZLAGGUvamebAiWDbpS75gQIFh5ZsOVXpY4=' 'sha256-Z/dl33hIM3SNgMe/wi/Cf0rV1oBvgSG0JctXStuPg2o='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'" />
+         le secours ci-dessous peut rouvrir, écrit les siens dans la page. Une seule adresse s'ouvre hors du
+         site : celle du compteur (src/comptage.rs). -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Y0Z3sODWeUD/CmLoE2KHqVKB8GzymtXE/D7EPaUQqZ8=' 'sha256-FyUG7GP+wdZ+tD74cnl2I0OXvsn/IAJ7GiQeT7fJvBE=' 'sha256-N7LxvxeIPwin1o28LuTNT/1Fw883zeYjjF49H612OXw=' 'sha256-Sv9kSgUh/ZLAGGUvamebAiWDbpS75gQIFh5ZsOVXpY4=' 'sha256-Z/dl33hIM3SNgMe/wi/Cf0rV1oBvgSG0JctXStuPg2o='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://idrjsdbqhdwxhdbbrlkj.supabase.co/rest/v1/rpc/compter; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'" />
     <script>
       // Un autre site pourrait montrer le jeu dans un cadre invisible et y détourner les appuis. La politique
       // ne peut pas l'interdire : `frame-ancestors` est ignoré dans une balise meta.
@@ -29,7 +30,7 @@
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <link rel="icon" type="image/png" href="icons/icon-192.png" />
     <!-- Nom à empreinte, posé par rust/construire.sh. -->
-    <link rel="stylesheet" href="assets/style-aff765af0debadd5.css" />
+    <link rel="stylesheet" href="assets/style-163c579d09b7fb3e.css" />
     <script>
       // Bascule depuis la version JavaScript : son service worker garde cette page en cache sans attendre
       // ses fichiers. Si le réseau coupe là, l'ancien jeu, encore entier dans ce cache, s'ouvre à la place
@@ -96,7 +97,7 @@
         })
       }
     </script>
-  <link rel="preload" as="script" href="/biere-garou-web/assets/biere-garou-web-dxh764fdbec8d1d882e.js" crossorigin></head>
+  <link rel="preload" as="script" href="/biere-garou-web/assets/biere-garou-web-dxh5751d4072131a24.js" crossorigin></head>
   <body>
     <noscript>Active JavaScript pour jouer à Bière-Garou.</noscript>
     <div id="main"></div>
@@ -121,6 +122,6 @@
         })
       })()
     </script>
-  <script type="module" async src="/biere-garou-web/assets/biere-garou-web-dxh764fdbec8d1d882e.js"></script>
+  <script type="module" async src="/biere-garou-web/assets/biere-garou-web-dxh5751d4072131a24.js"></script>
             </body>
 </html>

@@ -1,0 +1,146 @@
+/* Tableau des chiffres (maquettes 39 à 41). Couleurs et mesures sont celles des planches. */
+@font-face { font-family: "Pirata One"; src: url(polices/PirataOne_400Regular.ttf); font-display: swap; }
+@font-face { font-family: "Alegreya"; font-weight: 400; src: url(polices/Alegreya_400Regular.ttf); font-display: swap; }
+@font-face { font-family: "Alegreya"; font-weight: 700; src: url(polices/Alegreya_700Bold.ttf); font-display: swap; }
+
+:root {
+  color-scheme: dark light;
+  --fond: #04000a;
+  --carte: #150509;
+  --texte: #f8eeee;
+  --doux: #c4a5a4;
+  --titre: #e0897e;
+  --serie: #e0897e;
+  --bouton: #7d2426;
+  --sur-bouton: #f8eeee;
+  --bord: #6e3a38;
+  --champ: #9a5f5c;
+  --piste: #2a1014;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --fond: #f6ebdb;
+    --carte: #fcf6ed;
+    --texte: #2c1a17;
+    --doux: #674f48;
+    --titre: #7d2426;
+    --serie: #7d2426;
+    --sur-bouton: #fcf6ed;
+    --bord: #977a62;
+    --champ: #977a62;
+    --piste: #ebdcc6;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: Alegreya, Georgia, serif;
+}
+
+h1, h2 { margin: 0; font-family: "Pirata One", Georgia, serif; font-weight: 400; }
+h1 { font-size: 28px; }
+h2 { margin-bottom: 10px; font-size: 22px; color: var(--titre); }
+
+button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--champ);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--texte);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+button.plein, button[aria-pressed="true"] { border-color: var(--bouton); background: var(--bouton); color: var(--sur-bouton); }
+button.grand { min-height: 56px; font-size: 18px; }
+:disabled { opacity: 0.6; cursor: default; }
+:focus-visible { outline: 3px solid var(--titre); outline-offset: 2px; }
+
+/* Connexion, chargement, vide, erreur */
+.etat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  max-width: 390px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 32px 22px;
+}
+.etat h1 { text-align: center; }
+.etat p { margin: 0; color: var(--doux); font-size: 18px; line-height: 1.45; text-align: center; }
+.etat p.petit { font-size: 16px; line-height: normal; }
+.etat p:empty { display: none; }
+form { display: flex; flex-direction: column; gap: 18px; }
+label { font-size: 15px; }
+input {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 6px;
+  padding: 0 14px;
+  border: 1px solid var(--champ);
+  border-radius: 12px;
+  background: var(--carte);
+  color: var(--texte);
+  font: inherit;
+  font-size: 17px;
+}
+.attentes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.attente { height: 96px; border-radius: 14px; background: var(--piste); animation: attente 1.4s ease-in-out infinite; }
+.attente.large { grid-column: 1 / -1; height: 190px; margin-top: 6px; }
+@keyframes attente { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .attente { animation: none; } }
+
+/* Tableau */
+#tableau { display: flex; flex-direction: column; gap: 12px; max-width: 1200px; margin: 0 auto; padding: 16px 16px 28px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+#periodes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+section, .tuile { min-width: 0; padding: 14px 16px; border: 1px solid var(--bord); border-radius: 14px; background: var(--carte); }
+#tuiles, #repartitions { display: grid; gap: 12px; }
+#tuiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tuile p { margin: 0; color: var(--doux); }
+.tuile .nom { font-size: 15px; }
+.tuile .valeur { color: var(--texte); font-size: 34px; font-weight: 700; line-height: 1.2; }
+.tuile .ecart { font-size: 14px; }
+/* Alegreya a des triangles minuscules : ceux de la maquette viennent de la police du système. */
+.fleche { font-family: Georgia, serif; }
+
+#graphique { display: block; width: 100%; height: 192px; font-size: 13px; }
+#graphique line { stroke: var(--piste); }
+#graphique path { fill: var(--serie); }
+#graphique text { fill: var(--doux); }
+#graphique .sommet { fill: var(--texte); }
+#releve { max-height: 320px; margin-bottom: 4px; overflow: auto; }
+#bascule { margin-top: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--piste); text-align: left; font-weight: 400; }
+thead th { position: sticky; top: 0; background: var(--carte); color: var(--doux); }
+th:last-child, td:last-child { padding-right: 0; text-align: right; }
+
+.barre { margin-bottom: 10px; }
+.barre p { display: flex; justify-content: space-between; gap: 8px; margin: 0; font-size: 15px; }
+.barre .part { color: var(--doux); }
+.piste { height: 12px; margin-top: 3px; border-radius: 0 4px 4px 0; background: var(--piste); }
+.piste div { height: 12px; border-radius: 0 4px 4px 0; background: var(--serie); }
+
+.lu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (min-width: 700px) {
+  #tuiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1000px) {
+  h1 { font-size: 34px; }
+  .etat h1 { font-size: 28px; }
+  #tableau { padding: 28px; }
+  #tuiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  #repartitions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

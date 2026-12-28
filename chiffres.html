@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <!-- Avant tout le reste : la politique ne vaut que pour ce qui la suit. Trois adresses de la base,
+         et rien d'autre. Le dernier mot interdit d'écrire du HTML à partir d'un texte. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://idrjsdbqhdwxhdbbrlkj.supabase.co/auth/v1/token https://idrjsdbqhdwxhdbbrlkj.supabase.co/auth/v1/logout https://idrjsdbqhdwxhdbbrlkj.supabase.co/rest/v1/rpc/chiffres; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#04000a" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6ebdb" />
+    <title>Bière-Garou, les chiffres</title>
+    <link rel="icon" type="image/png" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="assets/chiffres.css" />
+    <script type="module" src="assets/chiffres.js"></script>
+  </head>
+  <body>
+    <noscript>Active JavaScript pour voir les chiffres.</noscript>
+    <!-- Une vue à la fois : chiffres.js montre la sienne. -->
+    <main id="connexion" class="etat" hidden>
+      <h1>Bière-Garou, les chiffres</h1>
+      <p>Tableau privé. Connecte-toi pour le voir.</p>
+      <!-- Champs sans `name` : le navigateur n'a rien à mettre dans une adresse. -->
+      <form id="identifiants">
+        <label>Adresse e-mail<input id="adresse" type="email" autocomplete="username" required /></label>
+        <label>Mot de passe<input id="mot-de-passe" type="password" autocomplete="current-password" required /></label>
+        <button class="plein grand">Se connecter</button>
+      </form>
+      <p id="annonce" role="status"></p>
+    </main>
+
+    <main id="chargement" class="etat" hidden>
+      <h1>Bière-Garou, les chiffres</h1>
+      <p class="petit" role="status">Chargement des chiffres</p>
+      <div class="attentes" aria-hidden="true">
+        <div class="attente"></div>
+        <div class="attente"></div>
+        <div class="attente"></div>
+        <div class="attente"></div>
+        <div class="attente large"></div>
+      </div>
+    </main>
+
+    <main id="vide" class="etat" hidden>
+      <h1>Bière-Garou, les chiffres</h1>
+      <p>Pas encore de chiffres.<br />Ils arrivent dès la première visite.</p>
+      <button type="button" id="actualiser">Actualiser</button>
+    </main>
+
+    <main id="erreur" class="etat" hidden>
+      <h1>Bière-Garou, les chiffres</h1>
+      <p role="alert">Les chiffres n’ont pas pu être chargés.<br />Vérifie ta connexion.</p>
+      <button type="button" class="plein grand" id="reessayer">Réessayer</button>
+    </main>
+
+    <main id="tableau" hidden>
+      <header>
+        <h1>Bière-Garou, les chiffres</h1>
+        <button type="button" id="deconnecter">Se déconnecter</button>
+      </header>
+      <div id="periodes" role="group" aria-label="Période"></div>
+      <div id="tuiles"></div>
+      <section>
+        <h2>Visites par jour</h2>
+        <svg id="graphique" role="img"></svg>
+        <div id="releve" role="region" aria-label="Visites par jour, en tableau" tabindex="0" hidden>
+          <table>
+            <thead>
+              <tr><th scope="col">Jour</th><th scope="col">Visites</th></tr>
+            </thead>
+            <tbody id="lignes"></tbody>
+          </table>
+        </div>
+        <button type="button" id="bascule" aria-controls="releve" aria-expanded="false">Voir en tableau</button>
+      </section>
+      <div id="repartitions">
+        <section><h2>Du lien à l’appli</h2><div id="parcours"></div></section>
+        <section><h2>Parties par mode</h2><div id="modes"></div></section>
+        <section><h2>Taille des tablées</h2><div id="tablees"></div></section>
+      </div>
+    </main>
+  </body>
+</html>

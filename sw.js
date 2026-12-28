@@ -3,8 +3,8 @@
 // Les deux jetons ci-dessous (version et liste des fichiers) sont remplacés par rust/construire.sh.
 //
 // Surface réseau : seules les requêtes GET de même origine sous le scope sont interceptées.
-const VERSION = '4790262ee12b'
-const PRECACHE = ['assets/biere-garou-web-dxh764fdbec8d1d882e.js','assets/biere-garou-web_bg-dxh3c15c8af1ea3eb45.wasm','assets/medias/background.webp','assets/medias/cartes/ancien.webp','assets/medias/cartes/chasseur.webp','assets/medias/cartes/cupidon.webp','assets/medias/cartes/dos.webp','assets/medias/cartes/fille.webp','assets/medias/cartes/loup.webp','assets/medias/cartes/maire.webp','assets/medias/cartes/picolo.webp','assets/medias/cartes/sorciere.webp','assets/medias/cartes/villageois.webp','assets/medias/cartes/voyante.webp','assets/medias/logo.webp','assets/polices/AlegreyaSC_700Bold.ttf','assets/polices/Alegreya_400Regular.ttf','assets/polices/Alegreya_400Regular_Italic.ttf','assets/polices/Alegreya_500Medium.ttf','assets/polices/Alegreya_700Bold.ttf','assets/polices/PirataOne_400Regular.ttf','assets/polices/alegreya-LICENSE.txt','assets/polices/alegreya-LICENSE_FONT.txt','assets/polices/alegreya-sc-LICENSE.txt','assets/polices/alegreya-sc-LICENSE_FONT.txt','assets/polices/pirata-one-LICENSE.txt','assets/polices/pirata-one-LICENSE_FONT.txt','assets/style-aff765af0debadd5.css','icons/apple-touch-icon.png','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','index.html','manifest.webmanifest'] // chemins relatifs au scope
+const VERSION = 'd5d94c1d00ec'
+const PRECACHE = ['assets/biere-garou-web-dxh5751d4072131a24.js','assets/biere-garou-web_bg-dxh056cfda827547f.wasm','assets/medias/background.webp','assets/medias/cartes/ancien.webp','assets/medias/cartes/chasseur.webp','assets/medias/cartes/cupidon.webp','assets/medias/cartes/dos.webp','assets/medias/cartes/fille.webp','assets/medias/cartes/loup.webp','assets/medias/cartes/maire.webp','assets/medias/cartes/picolo.webp','assets/medias/cartes/sorciere.webp','assets/medias/cartes/villageois.webp','assets/medias/cartes/voyante.webp','assets/medias/logo.webp','assets/polices/AlegreyaSC_700Bold.ttf','assets/polices/Alegreya_400Regular.ttf','assets/polices/Alegreya_400Regular_Italic.ttf','assets/polices/Alegreya_500Medium.ttf','assets/polices/Alegreya_700Bold.ttf','assets/polices/PirataOne_400Regular.ttf','assets/polices/alegreya-LICENSE.txt','assets/polices/alegreya-LICENSE_FONT.txt','assets/polices/alegreya-sc-LICENSE.txt','assets/polices/alegreya-sc-LICENSE_FONT.txt','assets/polices/pirata-one-LICENSE.txt','assets/polices/pirata-one-LICENSE_FONT.txt','assets/style-163c579d09b7fb3e.css','icons/apple-touch-icon.png','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','index.html','manifest.webmanifest'] // chemins relatifs au scope
 
 // Aussi celui des caches de la version JavaScript, que le ménage ci-dessous supprime donc. L'origine
 // est partagée avec d'autres sites : rien d'autre ne doit être touché.
@@ -17,6 +17,8 @@ const NETWORK_TIMEOUT_MS = 4000
 // L'hébergeur redirige tout dès qu'un domaine personnalisé est réglé. Le navigateur refuse une réponse
 // redirigée à une navigation, même sortie du cache : le jeu installé ne s'ouvrirait plus.
 const REDIRECT = 'error'
+// Une autre page que le jeu, s'il y en a une à côté de lui : le navigateur la demande lui-même au réseau.
+const OTHER_PAGE = /\/[^/]+\.html$/
 
 // Seul endroit où le cache est écrit, et addAll est atomique : il contient toujours une version
 // entière. Y ranger au passage un index.html plus récent laisserait, si le réseau coupe avant la fin
@@ -53,7 +55,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   if (url.origin !== self.location.origin || !url.href.startsWith(SCOPE_URL)) return
 
-  // Toute navigation sert index.html : le jeu est une page unique.
+  const page = url.origin + url.pathname
+  if (request.mode === 'navigate' && OTHER_PAGE.test(page) && page !== INDEX_URL) return
+
+  // Toute autre navigation sert index.html : le jeu est une page unique.
   event.respondWith(request.mode === 'navigate' ? networkFirstIndex() : cacheFirst(request))
 })
 
