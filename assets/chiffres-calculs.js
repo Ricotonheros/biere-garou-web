@@ -12,7 +12,21 @@ export const PERIODES = [
 // Les noms du jeu (rust/app/src/modes.rs).
 const MODES = [['pleine-lune', 'Pleine Lune'], ['babe-moon', 'Babe Moon'], ['lune-de-mousse', 'Lune de Mousse']]
 const TABLEES = [['3-6', '3 à 6 joueurs'], ['7-9', '7 à 9 joueurs'], ['10-12', '10 à 12 joueurs'], ['13+', '13 et plus']]
+// Les rôles que le jeu compte (rust/app/src/comptage.rs) et les modes où on les choisit (src/modules/roles.js) : la
+// Lune de Mousse impose le Picolo, son ennemi. À parts égales, ils gardent cet ordre.
+const TOUS_LES_MODES = MODES.map(([mode]) => mode)
+const ROLES = [
+  { id: 'voyante', nom: 'Voyante', modes: TOUS_LES_MODES },
+  { id: 'sorciere', nom: 'Sorcière', modes: ['babe-moon', 'pleine-lune'] },
+  { id: 'picolo', nom: 'Picolo', modes: ['babe-moon', 'pleine-lune'] },
+  { id: 'cupidon', nom: 'Cupidon', modes: ['pleine-lune', 'lune-de-mousse'] },
+  { id: 'chasseur', nom: 'Chasseur', modes: ['pleine-lune'] },
+  { id: 'ancien', nom: 'L’Ancien', modes: TOUS_LES_MODES },
+  { id: 'fille', nom: 'La Petite Fille', modes: TOUS_LES_MODES },
+]
+const NIVEAUX = [['soft', 'Soft'], ['spicy', 'Spicy'], ['hard', 'Hard']]
 
+const NON_DISPONIBLE = 'n. d.'
 const SANS_COMPARAISON = 'sans comparaison'
 const DEPUIS_LE_DEBUT = 'depuis le début'
 
@@ -61,11 +75,11 @@ const FORMAT_NOMBRE = new Intl.NumberFormat('fr-FR')
 // L'espace fine du format français se voit à peine dans Alegreya : l'espace ordinaire, insécable, de la maquette.
 export const ecrireNombre = (nombre) => FORMAT_NOMBRE.format(nombre).replaceAll('\u202f', '\u00a0')
 
-/// `null` si rien ne divise. Une partie se finit après minuit, une application s'ouvre des jours après la visite :
-/// sans plafond, une période dépasserait 100 %.
+/// `null` si rien ne divise. Une partie se finit après minuit, une application s'ouvre des jours après la visite, un
+/// envoi se perd : sans plafond, une période dépasserait 100 %.
 const taux = (nombre, sur) => (sur > 0 ? Math.min(1, nombre / sur) : null)
 const enPourcents = (valeur) => Math.round(100 * valeur)
-const ecrireTaux = (valeur) => (valeur === null ? 'n. d.' : `${enPourcents(valeur)}\u00a0%`)
+const ecrireTaux = (valeur) => (valeur === null ? NON_DISPONIBLE : `${enPourcents(valeur)}\u00a0%`)
 
 /// Écart arrondi, à montrer avec sa flèche ; sans `sens` quand il n'y en a pas.
 function ecrireEcart(ecart, unite) {
@@ -143,6 +157,35 @@ function mettreALEchelle(barres) {
   return barres.map((barre) => ({ ...barre, longueur: maximum > 0 ? barre.total / maximum : 0 }))
 }
 
+/// La part des compositions faites à la main qui ont chaque rôle, parmi celles des modes qui le proposent, de la plus
+/// grande à la plus petite, puis les rôles qu'aucune n'a proposés. Vide tant qu'aucune composition n'a été comptée.
+function mesurerLesRoles(lignes, total) {
+  if (!lignes.some(({ evenement }) => evenement === 'composition')) return []
+  const parts = ROLES.map(({ id, nom, modes }) => {
+    const proposees = modes.reduce((somme, mode) => somme + total('composition', mode), 0)
+    return { nom, part: taux(total('role', id), proposees) }
+  })
+  return parts
+    .sort((a, b) => (b.part ?? -1) - (a.part ?? -1))
+    .map(({ nom, part }) => (part === null
+      ? { nom, valeur: NON_DISPONIBLE, suite: '', longueur: 0 }
+      : { nom, valeur: String(enPourcents(part)), suite: '%', longueur: part }))
+}
+
+/// La part de chaque niveau dans les questions tirées, de la plus grande à la plus petite. Vide tant qu'aucune
+/// question n'a été comptée.
+function mesurerLesQuestions(lignes, total) {
+  if (!lignes.some(({ evenement }) => evenement === 'question')) return []
+  const toutes = total('question')
+  const niveaux = NIVEAUX.map(([detail, nom]) => {
+    const tirees = total('question', detail)
+    const part = taux(tirees, toutes) ?? 0
+    const suite = `%, ${ecrireNombre(tirees)}\u00a0${tirees > 1 ? 'questions' : 'question'}`
+    return { nom, valeur: String(enPourcents(part)), suite, longueur: part }
+  })
+  return niveaux.sort((a, b) => b.longueur - a.longueur)
+}
+
 /// Tout ce que montre le tableau pour une période, à partir de toutes les lignes (une au moins).
 export function resumer(lignes, periode, aujourdhui) {
   const jours = lignes.map(({ jour }) => jour).sort()
@@ -171,6 +214,8 @@ export function resumer(lignes, periode, aujourdhui) {
       return { nom, total: lancees, part: finies === null ? '' : `${ecrireTaux(finies)} finies` }
     }).sort((a, b) => b.total - a.total)),
     tablees: mettreALEchelle(TABLEES.map(([detail, nom]) => ({ nom, total: total('tablee', detail), part: '' }))),
+    roles: mesurerLesRoles(lignes, total),
+    questions: mesurerLesQuestions(lignes, total),
   }
 }
 

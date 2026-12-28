@@ -126,6 +126,8 @@ th, td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--piste); text-ali
 thead th { position: sticky; top: 0; background: var(--carte); color: var(--doux); }
 th:last-child, td:last-child { padding-right: 0; text-align: right; }
 
+.remarque { margin: 0 0 10px; color: var(--doux); font-size: 14px; }
+h2 + .remarque { margin-top: -6px; }
 .barre { margin-bottom: 10px; }
 .barre p { display: flex; justify-content: space-between; gap: 8px; margin: 0; font-size: 15px; }
 .barre .part { color: var(--doux); }

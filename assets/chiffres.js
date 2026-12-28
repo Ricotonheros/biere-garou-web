@@ -32,6 +32,8 @@ const IDENTIFIANTS_FAUX = 'Adresse ou mot de passe incorrect.'
 const CONNEXION_IMPOSSIBLE = 'Connexion impossible. Réessaie plus tard.'
 const CONNEXION_EXPIREE = 'Ta connexion a expiré. Reconnecte-toi.'
 const COMPTE_REFUSE = 'Ce compte n’ouvre pas les chiffres.'
+// Ce que dit un bloc dont le comptage n'a encore rien donné.
+const PAS_ENCORE = { roles: 'Pas encore de parties avec ce comptage.', questions: 'Pas encore de questions comptées.' }
 
 const VUES = ['connexion', 'chargement', 'vide', 'erreur', 'tableau']
 const e = (id) => document.getElementById(id)
@@ -70,7 +72,7 @@ function oublierLaSession() {
   }
   lignes = []
   visites = []
-  for (const id of ['tuiles', 'graphique', 'lignes', 'parcours', 'modes', 'tablees']) e(id).replaceChildren()
+  for (const id of ['tuiles', 'graphique', 'lignes', 'parcours', 'modes', 'tablees', 'roles', 'questions']) e(id).replaceChildren()
   e('graphique').removeAttribute('aria-label') // il dit le maximum
 }
 
@@ -196,10 +198,12 @@ function creerTuile({ nom, valeur, ecart: { sens, texte } }) {
   return creer('div', 'tuile', creer('p', 'nom', nom), creer('p', 'valeur', valeur), ecart)
 }
 
-function creerBarre({ nom, total, part, longueur }) {
+/// `suite` se lit collée à la valeur, `part` à côté.
+function creerBarre({ nom, total, valeur = ecrireNombre(total), suite, part, longueur }) {
   const remplie = creer('div', '')
   remplie.style.width = `${100 * longueur}%`
-  const valeurs = creer('span', '', creer('b', '', ecrireNombre(total)))
+  const valeurs = creer('span', '', creer('b', '', valeur))
+  if (suite) valeurs.append(creer('span', 'part', suite))
   if (part) valeurs.append(' ', creer('span', 'part', part))
   return creer('div', 'barre', creer('p', '', creer('span', '', nom), valeurs), creer('div', 'piste', remplie))
 }
@@ -220,7 +224,10 @@ function dessiner() {
   const resume = resumer(lignes, periode, jourDeParis(new Date()))
   visites = resume.visites
   e('tuiles').replaceChildren(...resume.tuiles.map(creerTuile))
-  for (const id of ['parcours', 'modes', 'tablees']) e(id).replaceChildren(...resume[id].map(creerBarre))
+  for (const id of ['parcours', 'modes', 'tablees', 'roles', 'questions']) e(id).replaceChildren(...resume[id].map(creerBarre))
+  for (const [id, phrase] of Object.entries(PAS_ENCORE)) {
+    if (resume[id].length === 0) e(id).append(creer('p', 'remarque', phrase))
+  }
   e('lignes').replaceChildren(...visites.toReversed().map(({ jour, total }) => {
     const entete = creer('th', '', jourComplet(jour))
     entete.scope = 'row'
